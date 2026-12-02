@@ -104,6 +104,10 @@ export function Companion() {
   </div>
 }
 
+function MailIcon() {
+  return <svg className="mail-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="currentColor"/><path d="M4 7.5l8 6 8-6" fill="none" stroke="#5232bb" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+}
+
 /* ------------------------------------------------------------------ */
 /* ヘッダー（下スクロールで隠れ、上スクロールで戻る）                    */
 /* ------------------------------------------------------------------ */
@@ -113,6 +117,14 @@ export function Header({subpage=false}:{subpage?:boolean}) {
   const [hidden,setHidden] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
   const last = useRef(0)
+  const [active,setActive] = useState('home')
+  useEffect(()=>{
+    if (subpage) return
+    const els = nav.map(([id])=>document.getElementById(id)).filter(Boolean) as HTMLElement[]
+    const io = new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting) setActive(e.target.id)}),{rootMargin:'-45% 0px -50% 0px'})
+    els.forEach(el=>io.observe(el))
+    return ()=>io.disconnect()
+  },[subpage])
   useEffect(()=>{
     const onScroll = () => {
       const y = window.scrollY
@@ -140,12 +152,12 @@ export function Header({subpage=false}:{subpage?:boolean}) {
   return <header className={'header'+(scrolled?' scrolled':'')+(open?' opened':'')+(hidden&&!open?' away':'')}>
     <a href="#main" className="skip">本文へ移動</a>
     <div className="header-inner">
-      <a className="brand" href={subpage?'/':'#home'} onClick={()=>setOpen(false)}>
-        <span className="lens" aria-hidden="true"/><span>放課後調査班</span>
+      <a className="brand brand-logo-link" href={subpage?'/':'#home'} onClick={()=>setOpen(false)} aria-label="放課後調査班 トップへ">
+        <img className="brand-logo" src="/logo/houkago-logo.webp" alt="放課後調査班" width={937} height={603} decoding="async"/>
       </a>
       <button className="menu-toggle" type="button" ref={toggle} onClick={()=>setOpen(!open)} aria-expanded={open} aria-controls="site-nav" aria-label={open?'メニューを閉じる':'メニューを開く'}><span/><span/></button>
       <nav id="site-nav" className={open?'expanded':''} aria-label="メインナビゲーション">
-        {nav.map(([id,label],i)=><a className={id==='contact'?'nav-contact':''} href={(subpage?'/':'')+'#'+id} key={id} style={vars({'--n':i})} onClick={()=>setOpen(false)}>{label}{id==='contact'&&<Arrow>↗</Arrow>}</a>)}
+        {nav.map(([id,label],i)=><a className={(id==='contact'?'nav-contact':'')+(!subpage&&active===id&&id!=='contact'?' active':'')} aria-current={!subpage&&active===id?'true':undefined} href={(subpage?'/':'')+'#'+id} key={id} style={vars({'--n':i})} onClick={()=>setOpen(false)}>{id==='contact'&&<MailIcon/>}{label}</a>)}
         <div className="menu-mascot"><Character name="hokagon"/></div>
       </nav>
     </div>
@@ -153,27 +165,22 @@ export function Header({subpage=false}:{subpage?:boolean}) {
 }
 
 /* ------------------------------------------------------------------ */
-/* ヒーロー                                                            */
+/* ヒーロー（コピー・ボタン・キャラ画像・背景はすべて別要素）            */
 /* ------------------------------------------------------------------ */
 function Trail() {
   const reduce = useReducedMotion()
-  return <svg className="trail" viewBox="0 0 610 430" aria-hidden="true">
-    <motion.path d="M12 322C73 381 167 369 264 295S447 124 574 182" initial={reduce?false:{pathLength:0}} animate={{pathLength:1}} transition={{duration:1.8,delay:2.0,ease:'easeInOut'}}/>
-    <motion.path d="M557 159L580 184L550 192" initial={reduce?false:{pathLength:0}} animate={{pathLength:1}} transition={{duration:.4,delay:3.6}}/>
+  return <svg className="trail" viewBox="0 0 1136 898" aria-hidden="true">
+    <motion.path d="M6 690C150 800 390 790 600 585S930 300 1085 345" initial={reduce?false:{pathLength:0}} animate={{pathLength:1}} transition={{duration:1.8,delay:2.0,ease:'easeInOut'}}/>
+    <motion.path d="M1038 298L1090 346L1030 372" initial={reduce?false:{pathLength:0}} animate={{pathLength:1}} transition={{duration:.4,delay:3.6}}/>
   </svg>
 }
 
-function HeroChar({name,mx,my,depth,delay}:{name:CharacterName;mx:MotionValue<number>;my:MotionValue<number>;depth:number;delay:number}) {
-  const x = useSpring(useTransform(mx,[-.5,.5],[depth,-depth]),{stiffness:70,damping:14})
-  const y = useSpring(useTransform(my,[-.5,.5],[depth*.7,-depth*.7]),{stiffness:70,damping:14})
-  return <div className={'hero-character '+name}>
-    <motion.div style={{x,y}}><div className="hero-pop" style={vars({'--dl':delay+'s'})}><div className="float"><Character name={name} lazy={false}/></div></div></motion.div>
-  </div>
-}
-
 const heroSparks = [
-  {c:'✦',l:'4%',t:'18%',s:26,d:0},{c:'✳',l:'47%',t:'8%',s:20,d:.7},{c:'●',l:'92%',t:'44%',s:12,d:1.2},
-  {c:'✦',l:'80%',t:'86%',s:22,d:.3},{c:'✧',l:'12%',t:'78%',s:30,d:1.6},{c:'●',l:'55%',t:'92%',s:10,d:.9},
+  {c:'✦',l:'3%',t:'30%',s:4.2,d:0,k:'y'},{c:'✦',l:'44%',t:'1%',s:3,d:.7,k:'y'},{c:'✳',l:'93%',t:'52%',s:3.2,d:1.2,k:'p'},
+  {c:'✦',l:'86%',t:'90%',s:3.6,d:.3,k:'y'},{c:'✧',l:'18%',t:'6%',s:4,d:1.6,k:'s'},{c:'✦',l:'62%',t:'93%',s:2.6,d:.9,k:'y'},
+]
+const heroDots = [
+  {l:'8%',t:'12%',s:3.6,d:.2},{l:'95%',t:'24%',s:2.2,d:.8},{l:'-1%',t:'62%',s:2.6,d:1.1},{l:'74%',t:'3%',s:1.8,d:1.5},
 ]
 
 export function Hero() {
@@ -182,6 +189,8 @@ export function Hero() {
   const {scrollYProgress} = useScroll({target:area,offset:['start start','end start']})
   const lift = useTransform(scrollYProgress,[0,1],[0,-70])
   const fade = useTransform(scrollYProgress,[0,.8],[1,0])
+  const px = useSpring(useTransform(mx,[-.5,.5],[16,-16]),{stiffness:70,damping:14})
+  const py = useSpring(useTransform(my,[-.5,.5],[10,-10]),{stiffness:70,damping:14})
   useEffect(()=>{
     if (!matchMedia('(pointer: fine)').matches) return
     const on = (e:PointerEvent) => {mx.set(e.clientX/window.innerWidth-.5);my.set(e.clientY/window.innerHeight-.5)}
@@ -189,29 +198,35 @@ export function Hero() {
     return ()=>window.removeEventListener('pointermove',on)
   },[mx,my])
   return <section className="hero" id="home" ref={area}>
-    <div className="wrap hero-grid">
-      <div className="hero-heading">
-        <p className="hero-kicker"><span>HOUKAGO CHOSAHAN</span></p>
-        <h1 aria-label="放課後から、世の中をちょっと面白く。">
-          {['放課後から、','世の中をちょっと','面白く。'].map((line,i)=><span className={'line'+(i===2?' highlight':'')} key={line} aria-hidden="true"><span className="line-in" style={vars({'--d':(.12+i*.14)+'s'})}>{line}</span></span>)}
-        </h1>
+    <div className="hero-grid">
+      <div className="hero-copy">
+        <div className="hero-heading">
+          <p className="hero-kicker"><span>HOUKAGO CHOSAHAN</span></p>
+          <h1 aria-label="放課後から、世の中をちょっと面白く。">
+            <span className="h1-line" aria-hidden="true"><span className="h1-in" style={vars({'--d':'.1s'})}>放課後から、</span></span>
+            <span className="h1-line l2" aria-hidden="true"><span className="h1-in" style={vars({'--d':'.24s'})}>世の中を<span className="chotto-gap"><span className="chotto">ちょっと</span></span><span className="menboku">面白く。</span></span></span>
+          </h1>
+        </div>
+        <div className="hero-text">
+          <p>高校生と社会をつなぐ、<br/>放課後の実践チーム。</p>
+          <Button href="#about" yellow>私たちについて詳しく</Button>
+        </div>
       </div>
       <motion.div className="hero-visual" style={{y:lift,opacity:fade}}>
         <div className="hero-blob" aria-hidden="true"/>
         <Trail/>
-        {heroSparks.map((s,i)=><span className="hero-spark" aria-hidden="true" key={i} style={vars({left:s.l,top:s.t,'--s':s.s+'px','--d':s.d+'s'})}>{s.c}</span>)}
-        <HeroChar name="robot" mx={mx} my={my} depth={14} delay={.1}/>
-        <HeroChar name="hokagon" mx={mx} my={my} depth={30} delay={0}/>
-        <HeroChar name="dog" mx={mx} my={my} depth={46} delay={.22}/>
-        <HeroChar name="cat" mx={mx} my={my} depth={60} delay={.34}/>
+        {heroDots.map((d,i)=><span className="hero-dot" aria-hidden="true" key={i} style={vars({left:d.l,top:d.t,'--s':d.s+'cqw','--d':d.d+'s'})}/>)}
+        {heroSparks.map((s,i)=><span className={'hero-spark '+s.k} aria-hidden="true" key={i} style={vars({left:s.l,top:s.t,'--s':s.s+'cqw','--d':s.d+'s'})}>{s.c}</span>)}
+        <motion.div className="hero-crew" style={{x:px,y:py}}>
+          <div className="hero-pop"><div className="float"><img src="/hero/crew.webp" alt="ホカゴン、猫探偵、ロボ丸、ピンクの犬の4体が並んで歩いている" width={979} height={898} loading="eager" decoding="async" draggable={false}/></div></div>
+        </motion.div>
       </motion.div>
-      <div className="hero-text">
-        <p>高校生と社会をつなぐ、<br/>放課後の実践チーム。</p>
-        <Button href="#about">私たちについて詳しく</Button>
-      </div>
       <a href="#about" className="hero-scroll"><span aria-hidden="true">↓</span> SCROLL</a>
     </div>
-    <div className="wave" aria-hidden="true"/>
+    <div className="hero-wave" aria-hidden="true">
+      <svg className="back" viewBox="0 0 2880 140" preserveAspectRatio="none"><path d="M0 60C240 0 480 0 720 60S1200 120 1440 60C1680 0 1920 0 2160 60S2640 120 2880 60V140H0Z"/></svg>
+      <svg className="front" viewBox="0 0 2880 140" preserveAspectRatio="none"><path d="M0 84C240 30 480 30 720 84S1200 138 1440 84C1680 30 1920 30 2160 84S2640 138 2880 84V140H0Z"/></svg>
+    </div>
   </section>
 }
 

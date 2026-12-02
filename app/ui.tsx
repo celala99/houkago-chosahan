@@ -15,8 +15,8 @@ export function Arrow({children='→'}:{children?:ReactNode}) {
   return <span className="arrow" aria-hidden="true">{children}</span>
 }
 
-export function Button({href, children, secondary=false}:{href:string;children:ReactNode;secondary?:boolean}) {
-  return <Magnetic><a className={'button'+(secondary?' secondary':'')} href={href}><span className="button-bg" aria-hidden="true"/><span className="button-text">{children}<Arrow/></span></a></Magnetic>
+export function Button({href, children, secondary=false, yellow=false}:{href:string;children:ReactNode;secondary?:boolean;yellow?:boolean}) {
+  return <Magnetic><a className={'button'+(secondary?' secondary':'')+(yellow?' yellow':'')} href={href}><span className="button-bg" aria-hidden="true"/><span className="button-text">{children}<Arrow/></span></a></Magnetic>
 }
 
 /** カーソルに少し吸い付くラッパー */
