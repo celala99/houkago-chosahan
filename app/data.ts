@@ -36,3 +36,28 @@ export const news = [
 ]
 
 export const contactUrl = ''
+
+export const ticker = ['調べる','つながる','考える','動く','伝える']
+
+export const steps = [
+  {word:'調べる', en:'RESEARCH', text:'身近な「なんで？」を見つけて、現場に足を運びながら調べます。', character:'cat'},
+  {word:'つながる', en:'CONNECT', text:'地域・企業・行政の大人たちに会いに行き、話を聞かせてもらいます。', character:'hokagon'},
+  {word:'考える', en:'THINK', text:'集めた声を整理して、自分たちにできる一歩をチームで考えます。', character:'robot'},
+  {word:'動く', en:'ACT', text:'考えたことを、小さくてもまずやってみる。試して、直して、また試す。', character:'cat'},
+  {word:'伝える', en:'SHARE', text:'活動の成果を、聞く人に届く言葉とスライドにして発表します。', character:'dog'},
+] as const
+
+export const sectionIds = ['home','about','steps','activities','project','members','news','contact'] as const
+
+export const companionLines: Record<string,string> = {
+  home:'調査開始！いっしょに行こう',
+  about:'わたしたちのこと、知ってね',
+  steps:'5つのステップ、スクロールしてみて！',
+  activities:'やってみたい、が見つかるかも',
+  project:'2027年9月、集合だよ！',
+  members:'メンバー紹介は準備中だよ',
+  news:'活動ノート、のぞいてみる？',
+  contact:'待ってるよ〜！',
+}
+
+export const companionTalk = ['えへへ、くすぐったいよ〜','調査、はかどってる？','ここ、おすすめスポット！','放課後は、まだまだこれから！','ぽんっ！ジャンプ！']
